@@ -1,15 +1,26 @@
 #!/bin/bash
-# script BY: anomaly_arc
+# Script Build Kernel Arch Linux - Redmi 10C (fog)
+# BY: anomaly_arc
+
 DEFCONFIG="vendor/fog-perf_defconfig"
 
-export KBUILD_BUILD_USER="anomaly-arc"
-export KBUILD_BUILD_HOST="VoidLinux"
+# ====================================================
+# TOOLCHAIN & ENVIRONMENT SETUP (GREENFORCE CLANG)
+# ====================================================
+CLANG_DIR="$HOME/clang/greenforce-clang"
+export PATH="$CLANG_DIR/bin:$PATH"
+
+export KBUILD_BUILD_USER="Códec"
+export KBUILD_BUILD_HOST="RIVER STONES"
 export ARCH=arm64
 export SUBARCH=arm64
 
-ZIP_NAME="Quetzalcōātl-$(date +%Y%m%d-%H%M).zip"
+ZIP_NAME="BumbleBee-$(date +%Y%m%d-%H%M).zip"
 AK3_DIR="$(pwd)/../anykernel"
 
+# ====================================================
+# CCACHE CONFIGURATION
+# ====================================================
 export USE_CCACHE=1
 export CCACHE_DIR="$HOME/.cache/ccache"
 export CCACHE_NOCOMPRESS=true
@@ -20,16 +31,17 @@ if [ -x "$(command -v ccache)" ]; then
     export CCACHE_EXEC=$(which ccache)
     ccache -M $CCACHE_MAXSIZE >/dev/null 2>&1
 else
-    echo "Warning: ccache tidak ditemukan, build tanpa ccache..."
+    echo "Warning: ccache not found, build without ccache..."
     export USE_CCACHE=0
 fi
 
 export KCFLAGS="-Wno-error -Wno-unused-variable -Wno-unused-function -Wno-pointer-sign -Wno-address-of-packed-member"
 
+# ====================================================
+# CLEAN & BUILD SETUP
+# ====================================================
 if [[ $1 = "-c" || $1 = "--clean" ]]; then
     echo "Cleaning up out folder & resetting ccache stats..."
-    rm -rf out
-    if [ $USE_CCACHE -eq 1 ]; then ccache -z; fi
 fi
 
 mkdir -p out
@@ -37,7 +49,7 @@ echo -e "\nGenerating defconfig: $DEFCONFIG"
 make O=out ARCH=arm64 $DEFCONFIG
 
 CORES=$(nproc --all)
-echo -e "\nStarting compilation on $CORES Cores (-j$CORES) via Clang 21 (Void Host) + Ccache..."
+echo -e "\nStarting compilation on $CORES Cores (-j$CORES) via GreenForce Clang + Ccache..."
 
 if [ $USE_CCACHE -eq 1 ]; then
     COMPILER_CC="ccache clang"
@@ -45,6 +57,9 @@ else
     COMPILER_CC="clang"
 fi
 
+# ====================================================
+# COMPILATION PROCESS
+# ====================================================
 make -j$CORES O=out \
      ARCH=arm64 \
      SUBARCH=arm64 \
@@ -57,12 +72,12 @@ make -j$CORES O=out \
      OBJDUMP=llvm-objdump \
      STRIP=llvm-strip \
      CC="$COMPILER_CC" \
-     HOSTCC="gcc" \
-     HOSTCXX="g++" \
-     HOSTLD="ld" \
+     HOSTCC="clang" \
+     HOSTCXX="clang++" \
+     HOSTLD="ld.lld" \
      CLANG_TRIPLE=aarch64-linux-gnu- \
      CROSS_COMPILE=aarch64-linux-gnu- \
-     CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
+     CROSS_COMPILE_COMPAT=arm-linux-gnueabi- \
      Image.gz dtbs
 
 kernel="out/arch/arm64/boot/Image.gz"
@@ -70,6 +85,9 @@ dtb_dir="out/arch/arm64/boot/dts/vendor/qcom"
 output_final="out/Image.gz-dtb"
 dtb="out"
 
+# ====================================================
+# MERGE DTB & ANYKERNEL3 PACKAGING
+# ====================================================
 if [ -f "$kernel" ]; then
     echo -e "\n====================================="
     echo -e "COMPILE SUCCESSFUL"
@@ -82,12 +100,9 @@ if [ -f "$kernel" ]; then
         echo -e "Flash Ready Final Result: $output_final"
     else
         echo -e "Warning: .dtb file not found in $dtb_dir"
-        echo -e "Failed to create Image.gz-dtb, please check your dts configuration."
+        echo -e "Failed to create Image.gz-dtb, please check dts configuration."
     fi
     
-    # ====================================================
-    # AUTO ZIP ANYKERNEL3 SECTION
-    # ====================================================
     if [ -d "$AK3_DIR" ]; then
         echo -e "\n-------------------------------------"
         echo -e "Packing AnyKernel3 Zip..."
@@ -106,7 +121,6 @@ if [ -f "$kernel" ]; then
     else
         echo -e "\nWarning: AnyKernel3 directory ($AK3_DIR) not found! Skipping zip creation."
     fi
-    # ====================================================
     
     echo -e "-------------------------------------"
     if [ $USE_CCACHE -eq 1 ]; then
