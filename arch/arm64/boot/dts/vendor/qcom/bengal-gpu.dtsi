@@ -200,17 +200,17 @@
 				qcom,mempool-page-size = <8192>;
 				qcom,mempool-allocate;
 			};
-			/* 64K Page Pool configuration */
+			/* 64K Page Pool configuration (256MB = 4096 x 64KB) */
 			qcom,gpu-mempool@2 {
 				reg = <2>;
 				qcom,mempool-page-size = <65536>;
-				qcom,mempool-reserved = <256>;
+				qcom,mempool-reserved = <4096>;
 			};
-			/* 1M Page Pool configuration */
+			/* 1M Page Pool configuration (768MB = 768 x 1MB) */
 			qcom,gpu-mempool@3 {
 				reg = <3>;
 				qcom,mempool-page-size = <1048576>;
-				qcom,mempool-reserved = <32>;
+				qcom,mempool-reserved = <768>;
 			};
 		};
 
@@ -232,19 +232,19 @@
 				qcom,mempool-page-size = <8192>;
 				qcom,mempool-allocate;
 			};
-			/* 64K Page Pool configuration */
+			/* 64K Page Pool configuration (256MB = 4096 x 64KB) */
 			qcom,gpu-mempool@2 {
 				reg = <2>;
 				qcom,mempool-page-size = <65536>;
 				qcom,mempool-allocate;
-				qcom,mempool-max-pages = <256>;
+				qcom,mempool-max-pages = <4096>;
 			};
-			/* 1M Page Pool configuration */
+			/* 1M Page Pool configuration (768MB = 768 x 1MB) */
 			qcom,gpu-mempool@3 {
 				reg = <3>;
 				qcom,mempool-page-size = <1048576>;
 				qcom,mempool-allocate;
-				qcom,mempool-max-pages = <32>;
+				qcom,mempool-max-pages = <768>;
 			};
 		};
 
