@@ -101,4 +101,14 @@ if [ -f "$kernel" ]; then
     else
         echo -e "\nWarning: AnyKernel3 directory ($AK3_DIR) not found! Skipping zip creation."
     fi
-    
+
+        echo -e "-------------------------------------"
+    if [ $USE_CCACHE -eq 1 ]; then
+        echo -e "Ccache Status After Build:"
+        ccache -s
+    fi
+    echo -e "====================================="
+    else
+    echo -e "\nCompilation Failed!"
+    exit 1
+    fi
