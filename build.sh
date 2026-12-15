@@ -1,12 +1,7 @@
 #!/bin/bash
-
 DEFCONFIG="vendor/fog-perf_defconfig"
-# ====================================================
-# TOOLCHAIN & ENVIRONMENT SETUP (GREENFORCE CLANG)
-# ====================================================
 CLANG_DIR="$HOME/toolchain/neutron-clang"
 export PATH="$CLANG_DIR/bin:$PATH"
-
 export KBUILD_BUILD_USER="Códec"
 export KBUILD_BUILD_HOST="RIVER STONES"
 export ARCH=arm64
@@ -14,23 +9,6 @@ export SUBARCH=arm64
 
 ZIP_NAME="Pyro-Paimon$(date +%Y%m%d-%H%M).zip"
 AK3_DIR="$(pwd)/../anykernel"
-
-# ====================================================
-# CCACHE CONFIGURATION
-# ====================================================
-export USE_CCACHE=0
-export CCACHE_DIR="$HOME/.cache/ccache"
-export CCACHE_NOCOMPRESS=true
-export CCACHE_MAXSIZE="30G"
-export CCACHE_SLOPPINESS="include_file_mtime,include_file_ctime,time_macros"
-
-if [ -x "$(command -v ccache)" ]; then
-    export CCACHE_EXEC=$(which ccache)
-    ccache -M $CCACHE_MAXSIZE >/dev/null 2>&1
-else
-    echo "Warning: ccache not found, build without ccache..."
-    export USE_CCACHE=0
-fi
 
 export KCFLAGS="-Wno-error -Wno-unused-variable -Wno-unused-function -Wno-pointer-sign -Wno-address-of-packed-member"
 
@@ -62,22 +40,9 @@ make O=out \
      LD=ld.lld \
      olddefconfig
 
-echo -e "\n=== Cek Status LTO & RELR ==="
-grep -E "CONFIG_(LTO|THINLTO|RELR)" out/.config
-echo -e "===============================\n"
-
 CORES=$(nproc --all)
-echo -e "\nStarting compilation on $CORES Cores (-j$CORES) via GreenForce Clang + Ccache..."
-
-if [ $USE_CCACHE -eq 1 ]; then
-    COMPILER_CC="ccache clang"
-else
-    COMPILER_CC="clang"
-fi
-
-# ====================================================
-# COMPILATION PROCESS
-# ====================================================
+COMPILER_CC="clang"
+    
 make -j$CORES O=out \
      ARCH=arm64 \
      SUBARCH=arm64 \
@@ -103,9 +68,6 @@ dtb_dir="out/arch/arm64/boot/dts/vendor/qcom"
 output_final="out/Image.gz-dtb"
 dtb="out"
 
-# ====================================================
-# MERGE DTB & ANYKERNEL3 PACKAGING
-# ====================================================
 if [ -f "$kernel" ]; then
     echo -e "\n====================================="
     echo -e "COMPILE SUCCESSFUL"
@@ -140,13 +102,3 @@ if [ -f "$kernel" ]; then
         echo -e "\nWarning: AnyKernel3 directory ($AK3_DIR) not found! Skipping zip creation."
     fi
     
-    echo -e "-------------------------------------"
-    if [ $USE_CCACHE -eq 1 ]; then
-        echo -e "Ccache Status After Build:"
-        ccache -s
-    fi
-    echo -e "====================================="
-else
-    echo -e "\nCompilation Failed!"
-    exit 1
-fi
