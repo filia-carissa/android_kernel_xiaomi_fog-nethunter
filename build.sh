@@ -1,9 +1,6 @@
 #!/bin/bash
-# Script Build Kernel Arch Linux - Redmi 10C (fog)
-# BY: anomaly_arc
 
 DEFCONFIG="vendor/fog-perf_defconfig"
-
 # ====================================================
 # TOOLCHAIN & ENVIRONMENT SETUP (GREENFORCE CLANG)
 # ====================================================
@@ -37,24 +34,37 @@ fi
 
 export KCFLAGS="-Wno-error -Wno-unused-variable -Wno-unused-function -Wno-pointer-sign -Wno-address-of-packed-member"
 
-# ====================================================
-# CLEAN & BUILD SETUP
-# ====================================================
-if [[ $1 = "-c" || $1 = "--clean" ]]; then
-    echo "Cleaning up out folder & resetting ccache stats..."
-fi
-
 mkdir -p out
 echo -e "\nGenerating defconfig: $DEFCONFIG"
-make O=out ARCH=arm64 $DEFCONFIG
+
+make O=out \
+     ARCH=arm64 \
+     SUBARCH=arm64 \
+     CC=clang \
+     LLVM=1 \
+     LLVM_IAS=1 \
+     LD=ld.lld \
+     $DEFCONFIG
 
 ./scripts/config --file out/.config \
     -d LTO_NONE \
     -e LTO_CLANG \
     -e THINLTO \
+    -e LTO_CLANG_THIN \
     -e RELR
 
-make O=out ARCH=arm64 olddefconfig
+make O=out \
+     ARCH=arm64 \
+     SUBARCH=arm64 \
+     CC=clang \
+     LLVM=1 \
+     LLVM_IAS=1 \
+     LD=ld.lld \
+     olddefconfig
+
+echo -e "\n=== Cek Status LTO & RELR ==="
+grep -E "CONFIG_(LTO|THINLTO|RELR)" out/.config
+echo -e "===============================\n"
 
 CORES=$(nproc --all)
 echo -e "\nStarting compilation on $CORES Cores (-j$CORES) via GreenForce Clang + Ccache..."
