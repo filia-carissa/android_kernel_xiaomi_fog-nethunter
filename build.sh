@@ -21,7 +21,7 @@ AK3_DIR="$(pwd)/../anykernel"
 # ====================================================
 # CCACHE CONFIGURATION
 # ====================================================
-export USE_CCACHE=1
+export USE_CCACHE=0
 export CCACHE_DIR="$HOME/.cache/ccache"
 export CCACHE_NOCOMPRESS=true
 export CCACHE_MAXSIZE="30G"
