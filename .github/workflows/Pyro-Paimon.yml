@@ -21,9 +21,9 @@ jobs:
 
       - name: Download & Extract Neutron Clang
         run: |
-          mkdir -p $HOME/toolchain/greenforce-clang
+          mkdir -p $HOME/toolchain/neutron-clang
           wget -q "https://github.com/Neutron-Toolchains/clang-build-catalogue/releases/download/06092026/neutron-clang-06092026.tar.zst" -O clang.tar.zst
-          tar --use-compress-program=unzstd -xf clang.tar.zst -C $HOME/toolchain/greenforce-clang
+          tar --use-compress-program=unzstd -xf clang.tar.zst -C $HOME/toolchain/neutron-clang
           rm -f clang.tar.zst
 
       - name: Clone AnyKernel3 (filia-carissa)
