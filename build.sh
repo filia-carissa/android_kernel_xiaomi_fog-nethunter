@@ -7,7 +7,7 @@ DEFCONFIG="vendor/fog-perf_defconfig"
 # ====================================================
 # TOOLCHAIN & ENVIRONMENT SETUP (GREENFORCE CLANG)
 # ====================================================
-CLANG_DIR="$HOME/toolchain/greenforce-clang"
+CLANG_DIR="$HOME/toolchain/neutron-clang"
 export PATH="$CLANG_DIR/bin:$PATH"
 
 export KBUILD_BUILD_USER="Códec"
@@ -47,6 +47,14 @@ fi
 mkdir -p out
 echo -e "\nGenerating defconfig: $DEFCONFIG"
 make O=out ARCH=arm64 $DEFCONFIG
+
+./scripts/config --file out/.config \
+    -d LTO_NONE \
+    -e LTO_CLANG \
+    -e THINLTO \
+    -e RELR
+
+make O=out ARCH=arm64 olddefconfig
 
 CORES=$(nproc --all)
 echo -e "\nStarting compilation on $CORES Cores (-j$CORES) via GreenForce Clang + Ccache..."
