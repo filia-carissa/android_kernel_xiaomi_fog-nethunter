@@ -2,9 +2,9 @@ name: Build Redmi 10C Kernel (Pyro-Paimon)
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
+
+jobs:
+  build:
 
 jobs:
   build:
