@@ -1,4 +1,4 @@
-name: Build Redmi 10C Kernel (Pyro-Paimon)
+name: Build Redmi 10C Kernel (Pyro-Paimon-DEV)
 
 on:
   workflow_dispatch:
