@@ -3910,7 +3910,7 @@ tpdm_turing_llm: tpdm@8861000 {
 
 		opp-1127800000 {
 			opp-hz = /bits/ 64 <1127800000>;
-			opp-microvolt = <RPMH_REGULATOR_LEVEL_TURBO>; /* UV*/
+			opp-microvolt = <RPMH_REGULATOR_LEVEL_TURBO_L1>;
 		};
 
 		opp-1038000000 {
@@ -3953,7 +3953,6 @@ tpdm_turing_llm: tpdm@8861000 {
 		<26 512 0 14432000>,  /*  6 bus=1804 (TURBO)   */
 		<26 512 0 16736000>;  /*  7 bus=2092 (TURBO_L1)   */
 
-	/delete-node/ qcom,gpu-pwrlevel-bins;
 	/*
 	 * Speed-bin zero is default speed bin.
 	 * For rest of the speed bins, speed-bin value
@@ -3977,7 +3976,7 @@ tpdm_turing_llm: tpdm@8861000 {
 			qcom,ca-target-pwrlevel = <5>;
 
 			/* TURBO_L1 */
-			qcom,gpu-pwrlevel@0 {
+			qcom,gpu-pwrlevel@1 {
 				reg = <0>;
 				qcom,gpu-freq = <1127800000>;
 				qcom,bus-freq = <7>;
