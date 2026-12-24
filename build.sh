@@ -2,12 +2,12 @@
 DEFCONFIG="vendor/fog-perf_defconfig"
 CLANG_DIR="$HOME/toolchain/neutron-clang"
 export PATH="$CLANG_DIR/bin:$PATH"
-export KBUILD_BUILD_USER="Códec"
+export KBUILD_BUILD_USER="ɴ֟፝͠emesis⦮ ⦯"
 export KBUILD_BUILD_HOST="RIVER STONES"
 export ARCH=arm64
 export SUBARCH=arm64
 
-ZIP_NAME="Pyro-Paimon$(date +%Y%m%d-%H%M).zip"
+ZIP_NAME="Columbina-Hyposelenia-少女-$(date +%Y%m%d-%H%M).zip"
 AK3_DIR="$(pwd)/../anykernel"
 
 export KCFLAGS="-Wno-error -Wno-unused-variable -Wno-unused-function -Wno-pointer-sign -Wno-address-of-packed-member"
@@ -65,7 +65,7 @@ make -j$CORES O=out \
 
 kernel="out/arch/arm64/boot/Image.gz"
 dtb_dir="out/arch/arm64/boot/dts/vendor/qcom"
-output_final="out/Image.gz-dtb"
+output_final="out/Image.gz"
 dtb="out"
 
 if [ -f "$kernel" ]; then
@@ -74,13 +74,13 @@ if [ -f "$kernel" ]; then
     echo -e "-------------------------------------"
     
     if [ -d "$dtb_dir" ] && ls "$dtb_dir"/*.dtb >/dev/null 2>&1; then
-        cat "$dtb_dir"/*.dtb > "$dtb/dtb_combined"
-        cat "$kernel" "$dtb/dtb_combined" > "$output_final"
-        echo -e "EXTRACT & MERGE PROCESS SUCCESSFUL!"
-        echo -e "Flash Ready Final Result: $output_final"
+        cat "$dtb_dir"/*.dtb > "$dtb/dtb"
+        # cat "$kernel" "$dtb/dtb_combined" > "$output_final"
+        # echo -e "EXTRACT & MERGE PROCESS SUCCESSFUL!"
+        #echo -e "Flash Ready Final Result: $output_final"
     else
-        echo -e "Warning: .dtb file not found in $dtb_dir"
-        echo -e "Failed to create Image.gz-dtb, please check dts configuration."
+        # echo -e "Warning: .dtb file not found in $dtb_dir"
+        # echo -e "Failed to create Image.gz-dtb, please check dts configuration."
     fi
     
     if [ -d "$AK3_DIR" ]; then
@@ -88,14 +88,14 @@ if [ -f "$kernel" ]; then
         echo -e "Packing AnyKernel3 Zip..."
         rm -f "$AK3_DIR"/Image* "$AK3_DIR"/dtb* "$AK3_DIR"/*.zip
 
-        cp "$output_final" "$AK3_DIR/Image.gz-dtb"
+        cp "$output_final" "$AK3_DIR/Image.gz"
         
         cd "$AK3_DIR" || exit 1
         zip -r9 "$ZIP_NAME" * -x .git README.md *placeholder
         cd - >/dev/null || exit 1
         
         mv "$AK3_DIR/$ZIP_NAME" out/
-        rm -f "$AK3_DIR/Image.gz-dtb"
+        rm -f "$AK3_DIR/Image.gz"
         
         echo -e "ZIP Created Successfully: out/$ZIP_NAME"
     else
@@ -104,8 +104,8 @@ if [ -f "$kernel" ]; then
 
         echo -e "-------------------------------------"
     if [ $USE_CCACHE -eq 1 ]; then
-        echo -e "Ccache Status After Build:"
-        ccache -s
+        # echo -e "Ccache Status After Build:"
+        # ccache -s
     fi
     echo -e "====================================="
     else
