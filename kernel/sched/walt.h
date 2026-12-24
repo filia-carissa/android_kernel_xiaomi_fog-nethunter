@@ -18,10 +18,10 @@
  * Tick interval becomes to 3333333 due to
  * rounding error when HZ=300.
  */
-#define DEFAULT_SCHED_RAVG_WINDOW (13698630)
+#define DEFAULT_SCHED_RAVG_WINDOW (13000000)
 #else
-/* Default window size (in ns) = 13.7ms */
-#define DEFAULT_SCHED_RAVG_WINDOW 13698630
+/* Default window size (in ns) = 13ms */
+#define DEFAULT_SCHED_RAVG_WINDOW 13000000
 #endif
 
 /* Max window size (in ns) = 1s */
