@@ -65,7 +65,6 @@ make -j$CORES O=out \
 
 kernel="out/arch/arm64/boot/Image.gz"
 dtb_dir="out/arch/arm64/boot/dts/vendor/qcom"
-output_final="out/Image.gz"
 dtb="out"
 
 if [ -f "$kernel" ]; then
