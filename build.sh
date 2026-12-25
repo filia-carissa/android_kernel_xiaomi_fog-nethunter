@@ -73,42 +73,9 @@ if [ -f "$kernel" ]; then
     echo -e "COMPILE SUCCESSFUL"
     echo -e "-------------------------------------"
     
-    if [ -d "$dtb_dir" ] && ls "$dtb_dir"/*.dtb >/dev/null 2>&1; then
-        cat "$dtb_dir"/*.dtb > "$dtb/dtb"
-        # cat "$kernel" "$dtb/dtb_combined" > "$output_final"
-        # echo -e "EXTRACT & MERGE PROCESS SUCCESSFUL!"
-        #echo -e "Flash Ready Final Result: $output_final"
-    else
-        # echo -e "Warning: .dtb file not found in $dtb_dir"
-        # echo -e "Failed to create Image.gz-dtb, please check dts configuration."
-    fi
-    
-    if [ -d "$AK3_DIR" ]; then
-        echo -e "\n-------------------------------------"
-        echo -e "Packing AnyKernel3 Zip..."
-        rm -f "$AK3_DIR"/Image* "$AK3_DIR"/dtb* "$AK3_DIR"/*.zip
-
-        cp "$output_final" "$AK3_DIR/Image.gz"
-        
-        cd "$AK3_DIR" || exit 1
-        zip -r9 "$ZIP_NAME" * -x .git README.md *placeholder
-        cd - >/dev/null || exit 1
-        
-        mv "$AK3_DIR/$ZIP_NAME" out/
-        rm -f "$AK3_DIR/Image.gz"
-        
-        echo -e "ZIP Created Successfully: out/$ZIP_NAME"
-    else
-        echo -e "\nWarning: AnyKernel3 directory ($AK3_DIR) not found! Skipping zip creation."
-    fi
-
-        echo -e "-------------------------------------"
-    if [ $USE_CCACHE -eq 1 ]; then
-        # echo -e "Ccache Status After Build:"
-        # ccache -s
-    fi
-    echo -e "====================================="
-    else
-    echo -e "\nCompilation Failed!"
-    exit 1
-    fi
+    cat "$dtb_dir"/*.dtb > "$dtb/dtb"
+    cp "$output_final" "$AK3_DIR/Image.gz
+    cd "$AK3_DIR" || exit 1
+    zip -r9 "$ZIP_NAME" * -x .git README.md *placeholder
+    cd - >/dev/null || exit 1
+    mv "$AK3_DIR/$ZIP_NAME" out/
