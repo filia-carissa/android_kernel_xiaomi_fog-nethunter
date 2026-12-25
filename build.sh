@@ -72,10 +72,12 @@ if [ -f "$kernel" ]; then
     echo -e "\n====================================="
     echo -e "COMPILE SUCCESSFUL"
     echo -e "-------------------------------------"
-    
+
     cat "$dtb_dir"/*.dtb > "$dtb/dtb"
-    cp "$output_final" "$AK3_DIR/Image.gz"
+    cp "$kernel" "$AK3_DIR/Image.gz"
+    cp "$dtb/dtb" "$AK3_DIR/dtb"
     cd "$AK3_DIR" || exit 1
     zip -r9 "$ZIP_NAME" * -x .git README.md *placeholder
     cd - >/dev/null || exit 1
     mv "$AK3_DIR/$ZIP_NAME" out/
+fi
