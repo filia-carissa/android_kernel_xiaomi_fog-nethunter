@@ -1,0 +1,49 @@
+name: Build Redmi 10C Kernel (Pyro-Paimon)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Kernel Source
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential curl flex git \
+            libssl-dev libelf-dev python3 python-is-python3 unzip wget zip zstd tar cpio
+
+      - name: Download & Extract Neutron Clang
+        run: |
+          mkdir -p $HOME/toolchain/neutron-clang
+          wget -q "https://github.com/Neutron-Toolchains/clang-build-catalogue/releases/download/06092026/neutron-clang-06092026.tar.zst" -O clang.tar.zst
+          tar --use-compress-program=unzstd -xf clang.tar.zst -C $HOME/toolchain/neutron-clang
+          rm -f clang.tar.zst
+
+      - name: Clone AnyKernel3 (filia-carissa)
+        run: |
+          git clone --depth=1 https://github.com/filia-carissa/anykernel ../anykernel
+
+      - name: Apply BakaSU & Run Build Script
+        run: |
+          chmod +x addbakasu.sh build.sh
+          ./addbakasu.sh
+          ./build.sh
+
+      - name: Upload Flashable Zip
+        uses: actions/upload-artifact@v6
+        with:
+          name: Columbina-Hyposelenia-Kernel-Fog
+          path: out/Columbina-Hyposelenia*.zip
+
+      - name: Upload Separate DTB
+        uses: actions/upload-artifact@v6
+        with:
+          name: Columbina-Hyposelenia-DTB-Fog
+          path: out/dtb
