@@ -74,7 +74,7 @@ if [ -f "$kernel" ]; then
     echo -e "-------------------------------------"
     
     cat "$dtb_dir"/*.dtb > "$dtb/dtb"
-    cp "$output_final" "$AK3_DIR/Image.gz
+    cp "$output_final" "$AK3_DIR/Image.gz"
     cd "$AK3_DIR" || exit 1
     zip -r9 "$ZIP_NAME" * -x .git README.md *placeholder
     cd - >/dev/null || exit 1
