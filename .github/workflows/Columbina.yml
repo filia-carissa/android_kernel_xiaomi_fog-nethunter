@@ -48,8 +48,11 @@ jobs:
           name: Columbina-Hyposelenia-DTB-Fog
           path: out/dtb
 
+      - name: Copy .config
+        run: cp out/.config out/config.txt
+  
       - name: Upload .config
         uses: actions/upload-artifact@v6
         with:
           name: fog-config
-          path: out/.config
+          path: out/config.txt
