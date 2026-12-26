@@ -47,3 +47,9 @@ jobs:
         with:
           name: Columbina-Hyposelenia-DTB-Fog
           path: out/dtb
+
+      - name: Upload .config
+        uses: actions/upload-artifact@v6
+        with:
+          name: fog-config
+          path: out/.config
