@@ -27,8 +27,8 @@ make O=out \
 ./scripts/config --file out/.config \
     -d LTO_NONE \
     -e LTO_CLANG \
-    -e THINLTO \
-    -e LTO_CLANG_THIN \
+    -d THINLTO \
+    -d LTO_CLANG_THIN \
     -e RELR
 
 make O=out \
