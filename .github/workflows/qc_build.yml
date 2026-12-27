@@ -72,15 +72,13 @@ jobs:
           SECONDS=$((DURATION % 60))
 
           ZIP=$(ls out/Columbina-Hyposelenia*.zip | head -n 1)
+          echo "Send files: $ZIP"
+          echo "Build time: ${MINUTES}m ${SECONDS}s"
 
-          curl -s -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendDocument" \
+          CAPTION="✅ Build Completed!\n\nKernel: Columbina-Hyposelenia\nDevice: Redmi 10C (Fog)\nStatus: ${{ job.status }}\nBuild Time: ${MINUTES}m ${SECONDS}s\n\nLink: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+          curl --max-time 300 -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendDocument" \
             -F chat_id="${CHAT_ID}" \
             -F document=@"$ZIP" \
-            -F caption="✅ Build Completed!
-
-            Kernel: Columbina-Hyposelenia
-            Device: Redmi 10C (Fog)
-            Status: ${{ job.status }}
-            Build Time: ${MINUTES}m ${SECONDS}s
-
-            Link: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            -F caption="$CAPTION" \
+            -F parse_mode="HTML"
