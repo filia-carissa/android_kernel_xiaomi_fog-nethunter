@@ -57,21 +57,22 @@ jobs:
           name: fog-config
           path: out/config.txt
 
-      - name: Send Results to Telegram
+      - name: running bot telegram 
         if: always()
-        uses: appleboy/telegram-action@master
-        with:
-          to: ${{ secrets.TELEGRAM_CHAT_ID }}
-          token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          message: |
-             build completed, here are the results.
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          END_TIME=$(date +%s)
+          DURATION=$((END_TIME - START_TIME))
+          MINUTES=$((DURATION / 60))
+          SECONDS=$((DURATION % 60))
 
-          Kernel: Columbina-Hyposelenia
-          Device: Redmi 10C (Fog)
-          Branch: ${{ github.ref_name }}
-          Status: ${{ job.status }}
-          Commit: ${{ github.sha }}
+          ZIP=$(ls out/Columbina-Hyposelenia*.zip | head -n 1)
 
-          Check here:
-            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          document: out/Columbina-Hyposelenia*.zip
+          CAPTION=$(printf 'Build Time: %sm %ss' "$MINUTES" "$SECONDS")
+
+          curl --max-time 300 -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendDocument" \
+            -F chat_id="${CHAT_ID}" \
+            -F document=@"$ZIP" \
+            -F caption="$CAPTION"
