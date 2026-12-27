@@ -7,7 +7,7 @@ export KBUILD_BUILD_HOST="RIVER STONES"
 export ARCH=arm64
 export SUBARCH=arm64
 
-ZIP_NAME="Columbina-Hyposelenia-少女-$(date +%Y%m%d-%H%M).zip"
+ZIP_NAME="Columbina-Hyposelenia-QC-少女-$(date +%Y%m%d-%H%M).zip"
 AK3_DIR="$(pwd)/../anykernel"
 
 export KCFLAGS="-Wno-error -Wno-unused-variable -Wno-unused-function -Wno-pointer-sign -Wno-address-of-packed-member"
