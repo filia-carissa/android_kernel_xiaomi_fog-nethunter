@@ -56,3 +56,22 @@ jobs:
         with:
           name: fog-config
           path: out/config.txt
+
+      - name: Send Results to Telegram
+        if: always()
+        uses: appleboy/telegram-action@master
+        with:
+          to: ${{ secrets.TELEGRAM_CHAT_ID }}
+          token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          message: |
+             build completed, here are the results.
+
+          Kernel: Columbina-Hyposelenia
+          Device: Redmi 10C (Fog)
+          Branch: ${{ github.ref_name }}
+          Status: ${{ job.status }}
+          Commit: ${{ github.sha }}
+
+          Check here:
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          document: out/Columbina-Hyposelenia*.zip
