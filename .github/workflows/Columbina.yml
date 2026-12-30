@@ -13,6 +13,9 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: time
+        run: echo "START_TIME=$(date +%s)" >> $GITHUB_ENV
+
       - name: Install Dependencies
         run: |
           sudo apt-get update
@@ -29,6 +32,14 @@ jobs:
       - name: Clone AnyKernel3 (filia-carissa)
         run: |
           git clone --depth=1 https://github.com/filia-carissa/anykernel ../anykernel
+
+      - name: Setup Rust Toolchain for Kernel
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
+          echo "$HOME/.cargo/bin" >> $GITHUB_PATH
+          source "$HOME/.cargo/env"
+          rustup target add aarch64-unknown-none
+          rustup component add rust-src
 
       - name: Apply BakaSU & Run Build Script
         run: |

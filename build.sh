@@ -6,6 +6,7 @@ export KBUILD_BUILD_USER="ɴ֟፝͠emesis⦮ ⦯"
 export KBUILD_BUILD_HOST="RIVER STONES"
 export ARCH=arm64
 export SUBARCH=arm64
+export PATH="$CLANG_DIR/bin:$RUST_DIR:$PATH"
 
 ZIP_NAME="Columbina-Hyposelenia-QC-少女-$(date +%Y%m%d-%H%M).zip"
 AK3_DIR="$(pwd)/../anykernel"

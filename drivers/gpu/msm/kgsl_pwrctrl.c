@@ -531,7 +531,6 @@ void kgsl_pwrctrl_set_thermal_cycle(struct kgsl_device *device,
     return;
     if ((new_level != pwr->thermal_pwrlevel) || !pwr->sysfs_pwr_limit)
         return;
-    // ... dst ...
 }
 
 /**

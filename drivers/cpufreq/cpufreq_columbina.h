@@ -36,3 +36,28 @@ struct moon_dbs_tuners {
     unsigned int columbina_mode;
 	unsigned int down_differential;
 };
+
+//Rust support.
+struct moon_tuners_input {
+	unsigned int up_threshold;
+	unsigned int down_differential;
+	unsigned char io_is_busy;
+	unsigned char columbina_mode;
+	unsigned int sampling_down_factor;
+};
+
+struct moon_decision {
+	unsigned int next_freq;
+	unsigned int updated_load;
+	unsigned int rate_mult;
+	unsigned char action;
+};
+
+extern struct moon_decision rust_moon_decide(
+	unsigned int raw_load,
+	unsigned int prev_load,
+	unsigned int cur_freq,
+	unsigned int min_freq,
+	unsigned int max_freq,
+	struct moon_tuners_input tuners
+);

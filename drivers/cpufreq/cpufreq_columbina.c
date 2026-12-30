@@ -140,83 +140,46 @@ static void dbs_freq_increase(struct cpufreq_policy *policy, unsigned int freq)
  * (default), then we try to increase frequency. Else, we adjust the frequency
  * proportional to load.
  */
+//porting Rust
 static void moon_update(struct cpufreq_policy *policy)
 {
-    struct policy_dbs_info *policy_dbs = policy->governor_data;
-    struct moon_policy_dbs_info *dbs_info = to_dbs_info(policy_dbs);
-    struct dbs_data *dbs_data = policy_dbs->dbs_data;
-    struct moon_dbs_tuners *moon_tuners = dbs_data->tuners;
-    unsigned int load = dbs_update(policy);
-    unsigned int prev_load = per_cpu(last_calculated_load, policy->cpu);
-    unsigned int up_threshold = dbs_data->up_threshold;
-    unsigned int freq_next, min_f, max_f;
+	struct policy_dbs_info *policy_dbs = policy->governor_data;
+	struct moon_policy_dbs_info *dbs_info = to_dbs_info(policy_dbs);
+	struct dbs_data *dbs_data = policy_dbs->dbs_data;
+	struct moon_dbs_tuners *moon_tuners = dbs_data->tuners;
+	unsigned int load = dbs_update(policy);
+	unsigned int prev_load = per_cpu(last_calculated_load, policy->cpu);
+	struct moon_tuners_input in = {
+		.up_threshold = dbs_data->up_threshold,
+		.down_differential = moon_tuners->down_differential,
+		.io_is_busy = !!dbs_data->io_is_busy,
+		.columbina_mode = !!moon_tuners->columbina_mode,
+		.sampling_down_factor = dbs_data->sampling_down_factor,
+	};
+	struct moon_decision dec;
 
-    /* --- LOGIC IO BOOST --- */
-if (dbs_data->io_is_busy) {
-    if (load > 50 && policy->cur > (policy->max / 2)) {
-        /* Only hit 100 if the load is already high AND the current frequency is above 50% (meaning the load is really heavy) */
-        load = 100;
-    } else {
-        /* Boost 75% but still go through the weighted average process below
-so that the transition doesn't shock the hardware too much */
-        load += (100 - load) * 1 / 2;
-    }
-}
+	dec = rust_moon_decide(load, prev_load, policy->cur,
+			       policy->cpuinfo.min_freq,
+			       policy->cpuinfo.max_freq, in);
 
+	per_cpu(last_calculated_load, policy->cpu) = dec.updated_load;
+	dbs_info->freq_lo = 0;
 
-    /* --- THE STABILIZER (Weighted Average) --- */
-    if (load > prev_load + 35) {
-        load = load; 
-    } else {
-        load = (load * 3 + prev_load) / 4;
-    }
-    if (abs(load - prev_load) < 3)
-        load = prev_load;
+	if (dec.action == 1) {
+		policy_dbs->rate_mult = dec.rate_mult;
+		dbs_freq_increase(policy, dec.next_freq);
+	} else if (dec.action == 2) {
+		unsigned int freq_next = dec.next_freq;
 
-    per_cpu(last_calculated_load, policy->cpu) = load;
-
-    /*Columbina Mode (Override Load) */
-    if (moon_tuners->columbina_mode)
-        load = 100;
-
-    dbs_info->freq_lo = 0;
-
-	/* Check for frequency increase */
-	if (load > up_threshold) { 
-        if (policy->cur < policy->max)
-            policy_dbs->rate_mult = dbs_data->sampling_down_factor;
-        dbs_freq_increase(policy, policy->max);
-	} else {
-		/*FILTER HYSTERESIS*/
-		if (load + moon_tuners->down_differential > up_threshold)
-            return;
-
-		min_f = policy->cpuinfo.min_freq;
-		max_f = policy->cpuinfo.max_freq;
-		freq_next = min_f + load * (max_f - min_f) / 100;
-		
-				/* --- LOGIC SMOOTH STEP-DOWN --- */
-		/* If the target frequency is lower than the current frequency */
-		if (freq_next < policy->cur) {
-			/* Limit maximum reduction to 20% of the frequency range per sampling tick */
-			unsigned int max_drop = (max_f - min_f) * 20 / 100;
-			
-			if ((policy->cur - freq_next) > max_drop) {
-				freq_next = policy->cur - max_drop;
-			}
-		}
-
-		/* No longer fully busy, reset rate_mult */
 		policy_dbs->rate_mult = 1;
-
 		if (moon_tuners->powersave_bias)
 			freq_next = moon_ops.powersave_bias_target(policy,
-								 freq_next,
-								 CPUFREQ_RELATION_L);
+					freq_next, CPUFREQ_RELATION_L);
 
 		__cpufreq_driver_target(policy, freq_next, CPUFREQ_RELATION_C);
 	}
 }
+
 
 static unsigned int moon_dbs_update(struct cpufreq_policy *policy)
 {
