@@ -2466,7 +2466,7 @@ static void get_scan_count(struct lruvec *lruvec, struct mem_cgroup *memcg,
 	 * This scanning priority is essentially the inverse of IO cost.
 	 */
 	anon_prio = swappiness;
-	file_prio = 1000 - anon_prio;
+	file_prio = 1000000 - anon_prio;
 
 	/*
 	 * OK, so we have swap space and a fair amount of page cache
@@ -4297,7 +4297,7 @@ static int get_type_to_scan(struct lruvec *lruvec, int swappiness, int *tier_idx
 {
 	int type, tier;
 	struct ctrl_pos sp, pv;
-	int gain[ANON_AND_FILE] = { swappiness, 1000 - swappiness };
+	int gain[ANON_AND_FILE] = { swappiness, 1000000 - swappiness };
 
 	/*
 	 * Compare the first tier of anon with that of file to determine which
