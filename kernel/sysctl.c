@@ -1830,7 +1830,7 @@ static struct ctl_table vm_table[] = {
 		.mode		= 0644,
 		.proc_handler	= proc_dointvec_minmax,
 		.extra1		= &zero,
-		.extra2		= &two_hundred,
+		.extra2     = &one_thousand,
 	},
 	{
 		.procname       = "want_old_faultaround_pte",
